@@ -40,22 +40,34 @@ public class LoginFrame extends JFrame {
 
     private void login() {
 
-        String user = txtUser.getText();
-        String pass = new String(txtPass.getPassword());
+    String user = txtUser.getText();
+    String pass = new String(txtPass.getPassword());
 
-        User u = Data.findUser(user);
+    User u = Data.findUser(user);
 
-        if (u != null && u.password.equals(pass)) {
+    if (u != null) {
+
+        if (!u.active) {
+            JOptionPane.showMessageDialog(this, "User is inactive. Cannot login.");
+            return;
+        }
+
+        if (u.password.equals(pass)) {
             new MenuFrame(u);
             dispose();
         } else {
             attempts++;
             JOptionPane.showMessageDialog(this, "Invalid credentials");
-
-            if (attempts >= 3) {
-                JOptionPane.showMessageDialog(this, "User blocked");
-                System.exit(0);
-            }
         }
+
+    } else {
+        attempts++;
+        JOptionPane.showMessageDialog(this, "User not found");
     }
+
+    if (attempts >= 3) {
+        JOptionPane.showMessageDialog(this, "User blocked");
+        System.exit(0);
+    }
+}
 }

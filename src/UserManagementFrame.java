@@ -2,38 +2,44 @@ import javax.swing.*;
 
 public class UserManagementFrame extends JFrame {
 
+    private JComboBox<String> comboUsers;
+    private JButton btnToggle;
+
     public UserManagementFrame() {
 
         setTitle("User Management");
-        setSize(350, 250);
+        setSize(350, 200);
         setLayout(null);
 
-        JTextField txtUser = new JTextField();
-        txtUser.setBounds(100, 20, 150, 25);
-        add(txtUser);
+        comboUsers = new JComboBox<>();
 
-        JTextField txtPass = new JTextField();
-        txtPass.setBounds(100, 60, 150, 25);
-        add(txtPass);
+        for (User u : Data.users) {
+            comboUsers.addItem(u.username);
+        }
 
-        JButton btnAdd = new JButton("Add User");
-        btnAdd.setBounds(100, 100, 120, 30);
-        add(btnAdd);
+        comboUsers.setBounds(80, 30, 180, 25);
+        add(comboUsers);
 
-        btnAdd.addActionListener(e -> {
+        btnToggle = new JButton("Activate / Deactivate");
+        btnToggle.setBounds(80, 80, 180, 30);
+        add(btnToggle);
 
-            String user = txtUser.getText();
-            String pass = txtPass.getText();
-
-            if (user.isEmpty() || pass.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Empty fields");
-                return;
-            }
-
-            Data.users.add(new User(user, pass, "USER", true));
-            JOptionPane.showMessageDialog(this, "User added");
-        });
+        btnToggle.addActionListener(e -> toggleUser());
 
         setVisible(true);
+    }
+
+    private void toggleUser() {
+
+        String username = (String) comboUsers.getSelectedItem();
+        User u = Data.findUser(username);
+
+        if (u != null) {
+
+            u.active = !u.active;
+
+            String status = u.active ? "activated" : "deactivated";
+            JOptionPane.showMessageDialog(this, "User " + status);
+        }
     }
 }
